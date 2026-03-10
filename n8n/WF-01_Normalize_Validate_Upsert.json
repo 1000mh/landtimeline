@@ -1,0 +1,373 @@
+{
+  "name": "WF-01 Normalize_Validate_Upsert",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-01",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SHEETS_DOC_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "metric_catalog"
+        },
+        "options": {}
+      },
+      "id": "read-metric-catalog",
+      "name": "Read metric_catalog",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        500,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SHEETS_DOC_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "staging_import"
+        },
+        "options": {}
+      },
+      "id": "read-staging-import",
+      "name": "Read staging_import",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const catalogRows = $('Read metric_catalog').all().map((item) => item.json); const stagingRows = $('Read staging_import').all().map((item) => item.json); const now = new Date().toISOString(); const runId = `wf01_${Date.now()}`; const startedAt = now; const metricMap = new Map(); for (const row of catalogRows) { const key = String(row.metric_id ?? '').trim(); if (key !== '') metricMap.set(key, row); } const normalizeDate = (raw) => { const source = String(raw ?? '').trim(); if (source === '') return null; const normalized = source.split('/').join('-').split('.').join('-'); const parts = normalized.split('-'); if (parts.length !== 3) return null; const year = Number(parts[0]); const month = Number(parts[1]); const day = Number(parts[2]); if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return null; const date = new Date(Date.UTC(year, month - 1, day)); if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null; return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`; }; const normalizeNumber = (raw) => { const source = String(raw ?? '').trim(); if (source === '') return null; const value = Number(source.split(',').join('')); if (!Number.isFinite(value)) return null; return value; }; const validRows = []; const errorRows = []; for (const row of stagingRows) { const status = String(row.status ?? '').trim().toUpperCase(); if (status === 'DONE') continue; const metricId = String(row.metric_id ?? '').trim(); const ingestId = String(row.ingest_id ?? '').trim() || `ingest_${metricId || 'unknown'}_${Date.now()}_${validRows.length + errorRows.length}`; const obsDate = normalizeDate(row.obs_date_raw); const numericValue = normalizeNumber(row.value_raw); const batchId = String(row.load_batch_id ?? '').trim() || runId; const metric = metricMap.get(metricId); const pushError = (code, message) => { errorRows.push({ error_key: `${ingestId}|${code}`, ingest_id: ingestId, metric_id: metricId, obs_date_raw: String(row.obs_date_raw ?? ''), value_raw: String(row.value_raw ?? ''), error_code: code, error_message: message, load_batch_id: batchId, created_at: now }); }; if (!metric) { pushError('UNKNOWN_METRIC', `metric_catalog missing: ${metricId}`); continue; } if (!obsDate) { pushError('INVALID_DATE', `invalid obs_date_raw: ${String(row.obs_date_raw ?? '')}`); continue; } if (numericValue === null) { pushError('INVALID_VALUE', `invalid value_raw: ${String(row.value_raw ?? '')}`); continue; } validRows.push({ fact_key: `${metricId}|${obsDate}`, ingest_id: ingestId, metric_id: metricId, obs_date: obsDate, value: numericValue, unit: String(metric.unit ?? ''), source: String(row.source ?? metric.source ?? ''), load_batch_id: batchId, updated_at: now }); } const dedupedFactMap = new Map(); for (const row of validRows) dedupedFactMap.set(row.fact_key, row); const dedupedValidRows = Array.from(dedupedFactMap.values()); const stagingMap = new Map(); for (const row of dedupedValidRows) stagingMap.set(row.ingest_id, { ingest_id: row.ingest_id, status: 'DONE', processed_at: now }); for (const row of errorRows) stagingMap.set(row.ingest_id, { ingest_id: row.ingest_id, status: 'ERROR', processed_at: now }); const stagingUpdates = Array.from(stagingMap.values()); const finishedAt = new Date().toISOString(); const processedRows = dedupedValidRows.length + errorRows.length; const successRows = dedupedValidRows.length; const failedRows = errorRows.length; const status = failedRows > 0 && successRows > 0 ? 'PARTIAL' : failedRows > 0 ? 'FAILED' : 'SUCCESS'; return [{ json: { run_id: runId, workflow_name: 'WF-01 Normalize_Validate_Upsert', started_at: startedAt, finished_at: finishedAt, processed_rows: processedRows, success_rows: successRows, error_rows: failedRows, status, message: `valid=${successRows}, error=${failedRows}`, fact_rows: dedupedValidRows, error_rows_payload: errorRows, staging_updates: stagingUpdates } }];"
+      },
+      "id": "normalize-validate",
+      "name": "Normalize & Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1020,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $json.fact_rows ?? []; return rows.map((row) => ({ json: row }));"
+      },
+      "id": "emit-fact-rows",
+      "name": "Emit fact rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SHEETS_DOC_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "fact_values"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "fact_key"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "upsert-fact-values",
+      "name": "Upsert fact_values",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1540,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $json.error_rows_payload ?? []; return rows.map((row) => ({ json: row }));"
+      },
+      "id": "emit-error-rows",
+      "name": "Emit error rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SHEETS_DOC_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "validation_errors"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "error_key"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "upsert-validation-errors",
+      "name": "Upsert validation_errors",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1540,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $json.staging_updates ?? []; return rows.map((row) => ({ json: row }));"
+      },
+      "id": "emit-staging-updates",
+      "name": "Emit staging updates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SHEETS_DOC_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "staging_import"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "ingest_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "upsert-staging-import",
+      "name": "Upsert staging_import",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1540,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { run_id: $json.run_id, workflow_name: $json.workflow_name, status: $json.status, started_at: $json.started_at, finished_at: $json.finished_at, processed_rows: $json.processed_rows, success_rows: $json.success_rows, error_rows: $json.error_rows, message: $json.message } }];"
+      },
+      "id": "build-run-log-row",
+      "name": "Build run_log row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SHEETS_DOC_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "run_log"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "run_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "upsert-run-log",
+      "name": "Upsert run_log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1540,
+        540
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read metric_catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read metric_catalog": {
+      "main": [
+        [
+          {
+            "node": "Read staging_import",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read staging_import": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Validate": {
+      "main": [
+        [
+          {
+            "node": "Emit fact rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Emit error rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Emit staging updates",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build run_log row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emit fact rows": {
+      "main": [
+        [
+          {
+            "node": "Upsert fact_values",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emit error rows": {
+      "main": [
+        [
+          {
+            "node": "Upsert validation_errors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emit staging updates": {
+      "main": [
+        [
+          {
+            "node": "Upsert staging_import",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build run_log row": {
+      "main": [
+        [
+          {
+            "node": "Upsert run_log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "versionId": "wf01-v1",
+  "id": "wf01-sheets-manual",
+  "tags": []
+}
