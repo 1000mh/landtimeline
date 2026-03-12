@@ -19,6 +19,38 @@ import {
 } from './lib/timeline';
 import type { DisplayMode, PolicyType, RangeOption, TimelineDataset, TimelinePoint } from './types';
 
+const POLICY_TYPE_LABELS: Record<PolicyType, string> = {
+  TAX: '세제·투기억제',
+  LOAN: '금융·대출',
+  REGION: '규제지역·시장안정',
+  SUPPLY: '공급',
+  LEASE: '임대차·전월세',
+  REDEVELOPMENT: '정비사업·도심공급',
+  RISK: '전세사기·시장리스크',
+};
+
+const POLICY_TYPE_ORDER: PolicyType[] = ['TAX', 'LOAN', 'REGION', 'SUPPLY', 'LEASE', 'REDEVELOPMENT', 'RISK'];
+
+function buildMonthRange(startMonth: string, endMonth: string): string[] {
+  const [startYear, startMonthNumber] = startMonth.split('-').map(Number);
+  const [endYear, endMonthNumber] = endMonth.split('-').map(Number);
+  const monthKeys: string[] = [];
+  let currentYear = startYear;
+  let currentMonth = startMonthNumber;
+
+  while (currentYear < endYear || (currentYear === endYear && currentMonth <= endMonthNumber)) {
+    monthKeys.push(`${currentYear}-${String(currentMonth).padStart(2, '0')}`);
+    currentMonth += 1;
+
+    if (currentMonth > 12) {
+      currentMonth = 1;
+      currentYear += 1;
+    }
+  }
+
+  return monthKeys;
+}
+
 function App() {
   const [dataset, setDataset] = useState<TimelineDataset | null>(null);
   const [loading, setLoading] = useState(true);
@@ -90,8 +122,11 @@ function App() {
 
   const policyTypeOptions = useMemo(
     () =>
-      Array.from(new Map(events.map((event) => [event.policy_type, event.policy_type_label])).entries()).map(
-        ([value, label]) => ({ value, label }),
+      POLICY_TYPE_ORDER.filter((policyType) => events.some((event) => event.policy_type === policyType)).map(
+        (value) => ({
+          value,
+          label: POLICY_TYPE_LABELS[value],
+        }),
       ),
     [events],
   );
@@ -130,13 +165,23 @@ function App() {
 
   const allMonthKeys = useMemo(() => {
     const firstMetric = metrics[0];
+    const eventMonthKeys = events.map((event) => toMonthKey(event.announced_at));
 
-    if (!firstMetric) {
+    if (!firstMetric && eventMonthKeys.length === 0) {
       return [];
     }
 
-    return (pointMap[firstMetric.metric_id] ?? []).map((point) => point.month_key);
-  }, [metrics, pointMap]);
+    const seriesMonthKeys = firstMetric ? (pointMap[firstMetric.metric_id] ?? []).map((point) => point.month_key) : [];
+    const startMonth = seriesMonthKeys[0] ?? eventMonthKeys[0];
+    const combinedMonthKeys = [...seriesMonthKeys, ...eventMonthKeys].sort();
+    const endMonth = combinedMonthKeys[combinedMonthKeys.length - 1];
+
+    if (!startMonth || !endMonth) {
+      return [];
+    }
+
+    return buildMonthRange(startMonth, endMonth);
+  }, [events, metrics, pointMap]);
 
   const focusedGovernment = useMemo(
     () => governments.find((government) => government.government_id === focusedGovernmentId) ?? null,
