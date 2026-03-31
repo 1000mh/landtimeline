@@ -29,7 +29,7 @@ export function DataStatusPanel({
           <p className="eyebrow">Coverage</p>
           <h2>데이터 범위</h2>
         </div>
-        <span className="mode-pill">Mock Local · DB Later</span>
+        <span className="mode-pill">Seeded Local · Batch Ready</span>
       </div>
 
       <div className="status-meta-grid">

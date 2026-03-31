@@ -1,0 +1,84 @@
+[
+  {
+    "government_id": "ROH",
+    "government_name_ko": "노무현 정부",
+    "president_name_ko": "노무현",
+    "start_date": "2003-02-25",
+    "end_date": "2008-02-24",
+    "accent": "#c96c43",
+    "tone": "참여정부",
+    "stance": "거래 투명화, 보유세·양도세 강화, 재건축 규제, 금융규제, 공급 확대를 동시에 사용한 시기"
+  },
+  {
+    "government_id": "LEE",
+    "government_name_ko": "이명박 정부",
+    "president_name_ko": "이명박",
+    "start_date": "2008-02-25",
+    "end_date": "2013-02-24",
+    "accent": "#a27a3d",
+    "tone": "MB정부",
+    "stance": "거래 정상화, 보금자리 중심 공급, 전월세 지원, 건설경기 방어가 병행된 시기"
+  },
+  {
+    "government_id": "PARK",
+    "government_name_ko": "박근혜 정부",
+    "president_name_ko": "박근혜",
+    "start_date": "2013-02-25",
+    "end_date": "2017-03-10",
+    "accent": "#6d8c4b",
+    "tone": "박근혜정부",
+    "stance": "초기 시장회복·금융완화, 중반 뉴스테이 제도화, 후반 가계부채·국지과열 관리로 이동한 시기"
+  },
+  {
+    "government_id": "TRANSITION_2017",
+    "government_name_ko": "권한대행 전환기",
+    "president_name_ko": "전환기",
+    "start_date": "2017-03-11",
+    "end_date": "2017-05-09",
+    "accent": "#8a8680",
+    "tone": "전환기",
+    "stance": "정책 공백과 기대 전환이 동시에 나타난 구간",
+    "is_transition": true
+  },
+  {
+    "government_id": "MOON",
+    "government_name_ko": "문재인 정부",
+    "president_name_ko": "문재인",
+    "start_date": "2017-05-10",
+    "end_date": "2022-05-09",
+    "accent": "#3b6eaa",
+    "tone": "문재인정부",
+    "stance": "불로소득 환수, 투기수요 차단, 공급 최대 확보, 세입자 보호를 가장 넓고 자주 동원한 시기"
+  },
+  {
+    "government_id": "YOON",
+    "government_name_ko": "윤석열 정부",
+    "president_name_ko": "윤석열",
+    "start_date": "2022-05-10",
+    "end_date": "2025-04-04",
+    "accent": "#6f4ba0",
+    "tone": "윤석열정부",
+    "stance": "규제 정상화, 민간활력형 공급 확대, 전세사기 피해구제·예방 강화가 병행된 구간"
+  },
+  {
+    "government_id": "TRANSITION_2025",
+    "government_name_ko": "권한대행 전환기",
+    "president_name_ko": "전환기",
+    "start_date": "2025-04-05",
+    "end_date": "2025-06-03",
+    "accent": "#8a8680",
+    "tone": "전환기",
+    "stance": "탄핵 이후 정책 기대와 관망 심리가 교차한 전환 구간",
+    "is_transition": true
+  },
+  {
+    "government_id": "LEEJM",
+    "government_name_ko": "이재명 정부",
+    "president_name_ko": "이재명",
+    "start_date": "2025-06-04",
+    "end_date": null,
+    "accent": "#a74453",
+    "tone": "이재명정부",
+    "stance": "공급 속도전, 선별적 수요규제, 전세사기 예방형 제도개선이 결합된 초기 구간"
+  }
+]

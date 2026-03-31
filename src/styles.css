@@ -90,6 +90,11 @@ a {
   padding: 32px;
 }
 
+.hero-card > * {
+  position: relative;
+  z-index: 1;
+}
+
 .panel {
   padding: 26px;
 }
@@ -110,6 +115,10 @@ a {
   font-family: var(--display-font);
 }
 
+.hero-card h1 {
+  font-family: var(--display-font);
+}
+
 .hero-copy h1 {
   max-width: 860px;
   margin: 10px 0 12px;
@@ -118,11 +127,46 @@ a {
   letter-spacing: -0.05em;
 }
 
+.hero-card-compact .hero-copy h1,
+.hero-card > h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
 .hero-copy p {
   max-width: 860px;
   margin: 0;
   color: var(--ink-muted);
   font-size: 1rem;
+}
+
+.hero-card > p {
+  max-width: 720px;
+  color: var(--ink-muted);
+}
+
+.hero-inline-meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 16px;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+}
+
+.hero-inline-meta span {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.hero-inline-meta strong {
+  color: var(--ink-strong);
+  font-size: 0.9rem;
 }
 
 .hero-meta {
@@ -205,6 +249,10 @@ a {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 12px;
   margin-top: 24px;
+}
+
+.summary-strip-compact {
+  margin-top: 18px;
 }
 
 .summary-card {

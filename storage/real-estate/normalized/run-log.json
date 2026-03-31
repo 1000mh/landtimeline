@@ -1,0 +1,26 @@
+[
+  {
+    "run_id": "2026-03-12T06-50-09-465Z",
+    "started_at": "2026-03-12T06:50:09.465Z",
+    "finished_at": "2026-03-12T06:50:09.480Z",
+    "status": "SUCCESS",
+    "metric_stage_files": 0,
+    "policy_stage_files": 0,
+    "fact_rows": 2511,
+    "event_rows": 54,
+    "validation_error_rows": 0,
+    "published_dataset": "public/data/timeline-dataset.json"
+  },
+  {
+    "run_id": "2026-03-12T06-51-04-739Z",
+    "started_at": "2026-03-12T06:51:04.739Z",
+    "finished_at": "2026-03-12T06:51:04.753Z",
+    "status": "SUCCESS",
+    "metric_stage_files": 0,
+    "policy_stage_files": 0,
+    "fact_rows": 2511,
+    "event_rows": 54,
+    "validation_error_rows": 0,
+    "published_dataset": "public/data/timeline-dataset.json"
+  }
+]

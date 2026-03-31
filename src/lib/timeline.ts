@@ -13,6 +13,26 @@ const RANGE_SIZE: Record<Exclude<RangeOption, 'ALL'>, number> = {
   '10Y': 120,
 };
 
+export function buildMonthRange(startMonth: string, endMonth: string): string[] {
+  const [startYear, startMonthNumber] = startMonth.split('-').map(Number);
+  const [endYear, endMonthNumber] = endMonth.split('-').map(Number);
+  const monthKeys: string[] = [];
+  let currentYear = startYear;
+  let currentMonth = startMonthNumber;
+
+  while (currentYear < endYear || (currentYear === endYear && currentMonth <= endMonthNumber)) {
+    monthKeys.push(`${currentYear}-${String(currentMonth).padStart(2, '0')}`);
+    currentMonth += 1;
+
+    if (currentMonth > 12) {
+      currentMonth = 1;
+      currentYear += 1;
+    }
+  }
+
+  return monthKeys;
+}
+
 export interface EventLanePlacement {
   event_id: string;
   row: number;

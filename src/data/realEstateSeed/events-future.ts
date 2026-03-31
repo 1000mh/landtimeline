@@ -1,0 +1,153 @@
+import type { PolicyEvent } from '../../types';
+import { createPolicyEvent } from './eventFactory';
+
+export const FUTURE_EVENTS: PolicyEvent[] = [
+  createPolicyEvent({
+    event_id: 'EVT_20250907_SUPPLY_PLAN',
+    government_id: 'LEEJM',
+    event_name_ko: '9.7 새정부 주택공급 확대',
+    announced_at: '2025-09-07',
+    effective_at: '2025-09-07',
+    revised_at: null,
+    policy_type: 'SUPPLY',
+    policy_type_label: '공급 속도전',
+    target_region: '서울·수도권',
+    target_segment: '무주택 실수요자',
+    summary:
+      '서울·수도권에 2026~2030년 5년간 135만 호, 연 27만 호 신규 착공을 목표로 제시하고 LH 직접시행과 노후시설·유휴부지 활용을 내세웠다.',
+    investor_takeaway:
+      '새 정부 초기 공급대책은 기대감이 먼저 붙기 쉬워 실제 인허가와 착공이 함께 늘어나는지를 반드시 확인해야 한다.',
+    importance_score: 10,
+    source_query: '2025.09.07 새정부 주택공급 확대방안',
+  }),
+  createPolicyEvent({
+    event_id: 'EVT_20251015_STABILITY_PACKAGE',
+    government_id: 'LEEJM',
+    event_name_ko: '10.15 주택시장 안정화 대책',
+    announced_at: '2025-10-15',
+    effective_at: '2025-10-15',
+    revised_at: null,
+    policy_type: 'REGION',
+    policy_type_label: '시장안정·금융규제',
+    target_region: '서울·경기',
+    target_segment: '고가주택·투기수요',
+    summary:
+      '서울 전역과 경기 12개 지역을 조정대상지역·투기과열지구·토지거래허가구역으로 확대하고 25억 원 초과 주택 대출한도 2억 원을 도입했다.',
+    investor_takeaway:
+      '공급 확대와 병행된 수요규제는 거래량과 대출이 얼마나 빠르게 냉각되는지로 실제 강도를 판단하는 편이 좋다.',
+    importance_score: 9,
+    source_query: '2025.10.15 주택시장 안정화 대책',
+  }),
+  createPolicyEvent({
+    event_id: 'EVT_20260129_URBAN_SUPPLY',
+    government_id: 'LEEJM',
+    event_name_ko: '1.29 도심 주택공급 신속화',
+    announced_at: '2026-01-29',
+    effective_at: '2026-01-29',
+    revised_at: null,
+    policy_type: 'REDEVELOPMENT',
+    policy_type_label: '도심 공급 신속화',
+    target_region: '용산·과천 등 도심',
+    target_segment: '청년·신혼부부·정비사업',
+    summary:
+      '도심 유휴부지와 노후 공공부지를 활용해 총 6만 호를 신속 공급하고 청년·신혼부부 중심 공급을 강화하겠다고 발표했다.',
+    investor_takeaway:
+      '도심 공급 신속화는 장기 기대감보다 사업지별 인허가와 착공 전환 속도를 먼저 확인해야 한다.',
+    importance_score: 8,
+    source_query: '2026.01.29 도심 주택공급 확대 및 신속화 방안',
+  }),
+  createPolicyEvent({
+    event_id: 'EVT_20260212_CAPITAL_GAINS_NOTICE',
+    government_id: 'LEEJM',
+    event_name_ko: '다주택자 중과 유예 종료·보완 발표',
+    announced_at: '2026-02-12',
+    effective_at: '2026-02-12',
+    revised_at: null,
+    policy_type: 'TAX',
+    policy_type_label: '양도세 중과 복원',
+    target_region: '조정대상지역·토허구역',
+    target_segment: '다주택자·임대주택 보유자',
+    summary:
+      '정부가 다주택자 양도소득세 중과 유예를 2026년 5월 9일 예정대로 종료하고, 계약분 경과규정과 토허구역 임대주택 실거주 의무 유예를 포함한 보완방안을 2월 12일 발표했다.',
+    investor_takeaway:
+      '단순 혜택 종료가 아니라 세율 복원 일정과 경과규정이 함께 제시된 패키지라서, 5월 9일 전 매도 물량과 5월 10일 이후 거래 공백 가능성을 분리해 봐야 한다.',
+    importance_score: 9,
+    source: '기획재정부',
+    source_query: '2026.02.12 다주택자 양도소득세 중과 유예 종료 및 보완 추진',
+  }),
+  createPolicyEvent({
+    event_id: 'EVT_20260224_CAPITAL_GAINS_DECREE',
+    government_id: 'LEEJM',
+    event_name_ko: '다주택자 중과 시행령 의결',
+    announced_at: '2026-02-24',
+    effective_at: '2026-02-24',
+    revised_at: null,
+    policy_type: 'TAX',
+    policy_type_label: '시행령 확정',
+    target_region: '조정대상지역·토허구역',
+    target_segment: '다주택자·매도 예정자',
+    summary:
+      '국무회의가 관련 시행령 개정안을 의결해 5월 10일부터 2주택 +20%p, 3주택 이상 +30%p 중과와 장기보유특별공제 배제, 강남권·신규 지정지역 경과규정을 확정했다.',
+    investor_takeaway:
+      '정책 발표보다 시행령 의결 시점이 실무 판단 기준이 되며, 이후 국세청이 3월 3일부터 5월 8일까지 전용 신고·상담창구를 운영하는 등 신고지원 체계도 가동됐다.',
+    importance_score: 9,
+    source: '기획재정부',
+    source_query: '2026.02.24 소득세법 시행령 일부개정령안 국무회의 의결 다주택자',
+  }),
+  createPolicyEvent({
+    event_id: 'EVT_20260310_JEONSE_PREVENTION',
+    government_id: 'LEEJM',
+    event_name_ko: '3.10 전세사기 방지 대책',
+    announced_at: '2026-03-10',
+    effective_at: '2026-03-10',
+    revised_at: null,
+    policy_type: 'RISK',
+    policy_type_label: '전세사기 예방',
+    target_region: '전국',
+    target_segment: '임차인·공인중개사',
+    summary:
+      '대항력 발생시점을 전입신고 다음 날 0시에서 전입신고 처리 시로 앞당기고, 선순위 권리정보 통합 제공과 중개사 설명의무·책임 강화를 발표했다.',
+    investor_takeaway:
+      '피해구제에서 예방 중심으로 전환된 만큼, 전세시장 신뢰 회복과 비아파트 리스크 완화가 동반되는지 봐야 한다.',
+    importance_score: 10,
+    source_query: '2026.03.10 전세사기 방지 대책',
+  }),
+  createPolicyEvent({
+    event_id: 'EVT_20260509_CAPITAL_GAINS_SUNSET',
+    government_id: 'LEEJM',
+    event_name_ko: '다주택자 중과 유예 일몰 예정',
+    announced_at: '2026-05-09',
+    effective_at: '2026-05-09',
+    revised_at: null,
+    policy_type: 'TAX',
+    policy_type_label: '예정 일몰',
+    target_region: '조정대상지역',
+    target_segment: '다주택자 매도 예정자',
+    summary:
+      '2026년 3월 11일 기준 예정된 마지막 유예 기준일로, 이날까지 요건을 맞춘 계약·양도분이 사실상 유예 적용의 실무 마감선으로 안내되고 있다.',
+    investor_takeaway:
+      '예정 일몰 직전에는 매도 물량이 앞당겨질 수 있어 2월부터 5월 초까지의 거래량 급증 여부를 별도 구간으로 봐야 한다.',
+    importance_score: 7,
+    source: '기획재정부',
+    source_query: '2026.02.12 다주택자 양도소득세 중과 유예 종료 및 보완 추진',
+  }),
+  createPolicyEvent({
+    event_id: 'EVT_20260510_CAPITAL_GAINS_RESUME',
+    government_id: 'LEEJM',
+    event_name_ko: '다주택자 중과 재시행 예정',
+    announced_at: '2026-05-10',
+    effective_at: '2026-05-10',
+    revised_at: null,
+    policy_type: 'TAX',
+    policy_type_label: '예정 재시행',
+    target_region: '조정대상지역',
+    target_segment: '2주택·3주택 이상 보유자',
+    summary:
+      '2026년 3월 11일 기준 예정된 재시행일로, 조정대상지역 2주택 +20%p, 3주택 이상 +30%p 중과와 장기보유특별공제 배제가 다시 적용될 예정이다.',
+    investor_takeaway:
+      '재시행 이후에는 다주택자 매도 유인이 다시 약해질 수 있어 거래 공백과 매물 구조 변화가 함께 나타나는지 확인할 필요가 있다.',
+    importance_score: 8,
+    source: '기획재정부',
+    source_query: '2026.02.12 다주택자 양도소득세 중과 유예 종료 및 보완 추진',
+  }),
+];

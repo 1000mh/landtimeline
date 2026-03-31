@@ -2,6 +2,9 @@ export type RangeOption = '1Y' | '5Y' | '10Y' | 'ALL';
 export type DisplayMode = 'VALUE' | 'MOM' | 'YOY' | 'INDEX';
 export type WorkflowStatus = 'SUCCESS' | 'FAILED' | 'PARTIAL';
 export type PolicyType = 'TAX' | 'LOAN' | 'REGION' | 'SUPPLY' | 'LEASE' | 'REDEVELOPMENT' | 'RISK';
+export type MetricFrequency = 'MONTHLY';
+export type RegionScope = 'SEOUL' | 'NATIONAL';
+export type EventStatus = 'PUBLISHED' | 'SCHEDULED';
 
 export interface MetricCatalogRow {
   metric_id: string;
@@ -14,6 +17,9 @@ export interface MetricCatalogRow {
   accent: string;
   description: string;
   investor_focus: string;
+  frequency: MetricFrequency;
+  source_code: string;
+  region_scope: RegionScope;
 }
 
 export interface SnapshotRow {
@@ -39,6 +45,10 @@ export interface SeriesRow {
   value: number;
   unit: string;
   source: string;
+  source_code: string;
+  frequency: MetricFrequency;
+  load_batch_id: string;
+  updated_at: string;
   is_provisional: boolean | null;
 }
 
@@ -88,6 +98,7 @@ export interface PolicyEvent {
   source: string;
   source_url: string;
   focus_metric_ids: string[];
+  event_status: EventStatus;
 }
 
 export interface EventImpactRow {
